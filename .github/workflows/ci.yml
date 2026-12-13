@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend (lint + pytest, mock LLM)
+    runs-on: ubuntu-latest
+    env:
+      MOCK_LLM: "1"
+      SECRET_KEY: ci-secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Lint (ruff)
+        run: ruff check backend
+
+      - name: Test (pytest, 全程离线，不消耗百炼额度)
+        working-directory: backend
+        run: pytest -q --cov=app --cov-report=term-missing
+
+  frontend:
+    name: frontend (typecheck + build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck & build
+        working-directory: frontend
+        run: pnpm build
+
+  secret-scan:
+    name: secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 禁止把百炼 Key 提交进仓库
+        run: |
+          if git grep -nE 'sk-[A-Za-z0-9]{20,}' -- ':!*.md' ':!.env.example' ; then
+            echo "::error::检测到疑似 API Key，请移除后再提交"
+            exit 1
+          fi
+          echo "no secret found"

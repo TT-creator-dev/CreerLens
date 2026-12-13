@@ -1,0 +1,33 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.api
+    environment:
+      # 默认离线模式：clone 下来立刻能跑，不烧任何额度
+      MOCK_LLM: ${MOCK_LLM:-1}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      DASHSCOPE_BASE_URL: ${DASHSCOPE_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      MODEL_MAIN: ${MODEL_MAIN:-qwen3.7-plus}
+      MODEL_FAST: ${MODEL_FAST:-qwen3.8-flash}
+      SECRET_KEY: ${SECRET_KEY:-dev-only-change-me-in-production}
+      DATABASE_URL: sqlite:////app/data/creerlens.db
+      STORAGE_DIR: /app/data/uploads
+    volumes:
+      - creerlens-data:/app/data
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+volumes:
+  creerlens-data:

@@ -1,0 +1,47 @@
+# --- secrets & local config ---
+.env
+.env.*
+!.env.example
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/.libs/
+backend/.pylibs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+htmlcov/
+.coverage
+coverage.xml
+tmp/
+
+# --- runtime data ---
+data/
+!data/.gitkeep
+*.db
+*.sqlite3
+backend/data/
+logs/
+*.log
+
+# --- node ---
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# --- editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- misc ---
+*.bak
+tmp/
