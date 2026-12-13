@@ -34,7 +34,7 @@ Results are cached by `sha256(resume + job + model + prompt version)`.
 ## Quick start
 
 ```bash
-git clone https://github.com/your-name/CreerLens.git && cd CreerLens
+git clone https://github.com/TT-creator-dev/CreerLens.git && cd CreerLens
 docker compose up --build      # web: http://localhost:8080, api docs: http://localhost:8000/docs
 ```
 

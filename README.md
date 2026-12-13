@@ -3,7 +3,7 @@
 > 上传简历 + 选一个目标岗位 → 大模型给出**带证据的差距诊断** → 自动排出**能执行的分周学习计划**。
 > 推理底座：**阿里云百炼（DashScope）千问模型**，OpenAI 兼容接口。
 
-[![CI](https://github.com/your-name/CreerLens/actions/workflows/ci.yml/badge.svg)](../../actions)
+[![CI](https://github.com/TT-creator-dev/CreerLens/actions/workflows/ci.yml/badge.svg)](https://github.com/TT-creator-dev/CreerLens/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](backend/requirements.txt)
 [![React](https://img.shields.io/badge/React-18-61DAFB)](frontend/package.json)
@@ -100,7 +100,7 @@ flowchart LR
 ### 方式一：Docker（推荐，两条命令）
 
 ```bash
-git clone https://github.com/your-name/CreerLens.git && cd CreerLens
+git clone https://github.com/TT-creator-dev/CreerLens.git && cd CreerLens
 docker compose up --build
 ```
 
