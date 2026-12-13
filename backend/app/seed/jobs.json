@@ -1,0 +1,101 @@
+[
+  {
+    "title": "后端开发工程师（Python）",
+    "dept": "平台研发部",
+    "level": "中级",
+    "location": "杭州",
+    "salary_range": "20-35K",
+    "description": "负责招聘平台核心服务的设计与开发，参与接口性能优化、数据链路建设，与算法团队协作落地简历解析与匹配能力。",
+    "requirements": [
+      {"name": "熟悉 Python，掌握 FastAPI/Django 等 Web 框架", "must_have": true, "weight": 1.0},
+      {"name": "熟悉 MySQL 或 PostgreSQL，能设计合理的表结构与索引", "must_have": true, "weight": 1.0},
+      {"name": "熟悉 Redis，了解缓存与队列的典型用法", "must_have": true, "weight": 0.8},
+      {"name": "有 Docker 容器化与 Linux 部署经验", "must_have": false, "weight": 0.6},
+      {"name": "了解大模型 API 调用与 Prompt 工程", "must_have": false, "weight": 0.6},
+      {"name": "具备接口性能优化与压测经验", "must_have": false, "weight": 0.4}
+    ],
+    "weights": {"hard_skill": 0.45, "experience": 0.2, "project": 0.15, "education": 0.1, "soft_skill": 0.1}
+  },
+  {
+    "title": "前端开发工程师（React）",
+    "dept": "用户体验部",
+    "level": "中级",
+    "location": "上海",
+    "salary_range": "18-30K",
+    "description": "负责招聘平台 Web 端与数据可视化页面开发，追求良好的交互体验与工程质量。",
+    "requirements": [
+      {"name": "熟练掌握 JavaScript/TypeScript 与 ES6+ 语法", "must_have": true, "weight": 1.0},
+      {"name": "熟练使用 React 及其生态（Hooks、路由、状态管理）", "must_have": true, "weight": 1.0},
+      {"name": "熟悉 CSS 布局与响应式设计，能还原设计稿", "must_have": true, "weight": 0.8},
+      {"name": "了解前端工程化（Vite/Webpack、构建优化）", "must_have": false, "weight": 0.6},
+      {"name": "有数据可视化经验（ECharts/Recharts 等）", "must_have": false, "weight": 0.6},
+      {"name": "了解 Node.js，能做简单 BFF 或 SSR", "must_have": false, "weight": 0.4}
+    ],
+    "weights": {"hard_skill": 0.45, "experience": 0.2, "project": 0.15, "education": 0.1, "soft_skill": 0.1}
+  },
+  {
+    "title": "算法工程师（NLP / 大模型应用）",
+    "dept": "AI 应用中心",
+    "level": "高级",
+    "location": "北京",
+    "salary_range": "30-55K",
+    "description": "负责简历解析、岗位匹配、问答生成等 LLM 应用落地，包括 Prompt 设计、效果评测与 RAG 链路搭建。",
+    "requirements": [
+      {"name": "熟悉 Python 与常用机器学习/深度学习框架（PyTorch）", "must_have": true, "weight": 1.0},
+      {"name": "有大模型应用落地经验，理解 Prompt 工程与结构化输出", "must_have": true, "weight": 1.0},
+      {"name": "熟悉 RAG、向量检索与 Embedding 实践", "must_have": true, "weight": 0.9},
+      {"name": "具备效果评测与数据分析能力（指标体系、A/B 测试）", "must_have": false, "weight": 0.7},
+      {"name": "有论文阅读与工程复现习惯，能快速验证新方案", "must_have": false, "weight": 0.5},
+      {"name": "了解模型微调（SFT/LoRA）", "must_have": false, "weight": 0.5}
+    ],
+    "weights": {"hard_skill": 0.45, "experience": 0.2, "project": 0.2, "education": 0.15, "soft_skill": 0.0}
+  },
+  {
+    "title": "数据分析师",
+    "dept": "商业分析部",
+    "level": "初级",
+    "location": "广州",
+    "salary_range": "12-20K",
+    "description": "负责招聘业务指标体系搭建、日报周报产出、投递转化漏斗分析，为运营与产品决策提供数据支持。",
+    "requirements": [
+      {"name": "熟练使用 SQL 进行多表查询与指标计算", "must_have": true, "weight": 1.0},
+      {"name": "熟悉 Python/Pandas 或 Excel 高级分析", "must_have": true, "weight": 0.8},
+      {"name": "具备指标体系设计与漏斗分析思维", "must_have": true, "weight": 0.8},
+      {"name": "能独立输出结构化分析报告并做汇报", "must_have": true, "weight": 0.7},
+      {"name": "了解数据可视化工具（Tableau/PowerBI）", "must_have": false, "weight": 0.5}
+    ],
+    "weights": {"hard_skill": 0.45, "experience": 0.2, "project": 0.15, "education": 0.1, "soft_skill": 0.1}
+  },
+  {
+    "title": "测试开发工程师",
+    "dept": "质量保障部",
+    "level": "中级",
+    "location": "深圳",
+    "salary_range": "15-25K",
+    "description": "负责平台接口与端到端自动化测试体系建设，保障简历上传、解析、匹配链路的稳定性。",
+    "requirements": [
+      {"name": "熟悉 Python 自动化测试（pytest 等）", "must_have": true, "weight": 1.0},
+      {"name": "掌握接口测试与持续集成（GitHub Actions/Jenkins）", "must_have": true, "weight": 0.9},
+      {"name": "了解 Docker 与测试环境搭建", "must_have": false, "weight": 0.6},
+      {"name": "具备测试用例设计与缺陷定位能力", "must_have": true, "weight": 0.8},
+      {"name": "有性能测试经验（JMeter/Locust）", "must_have": false, "weight": 0.5}
+    ],
+    "weights": {"hard_skill": 0.45, "experience": 0.2, "project": 0.15, "education": 0.1, "soft_skill": 0.1}
+  },
+  {
+    "title": "产品经理（招聘业务）",
+    "dept": "产品部",
+    "level": "中级",
+    "location": "杭州",
+    "salary_range": "20-32K",
+    "description": "负责求职者端与 HR 端的产品设计，围绕简历优化与岗位匹配设计核心流程，推动 AI 能力产品化。",
+    "requirements": [
+      {"name": "具备完整的需求分析与 PRD 撰写能力", "must_have": true, "weight": 1.0},
+      {"name": "了解 B 端招聘业务链路（JD、投递、筛选、面试）", "must_have": true, "weight": 0.8},
+      {"name": "有数据分析意识，能定义并跟踪核心指标", "must_have": true, "weight": 0.7},
+      {"name": "了解 AI 产品形态与 Prompt 能力边界", "must_have": false, "weight": 0.6},
+      {"name": "具备跨团队协作与项目推进经验", "must_have": true, "weight": 0.6}
+    ],
+    "weights": {"hard_skill": 0.4, "experience": 0.25, "project": 0.2, "education": 0.05, "soft_skill": 0.1}
+  }
+]

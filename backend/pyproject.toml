@@ -1,0 +1,20 @@
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+markers = [
+    "live: 需要真实 DASHSCOPE_API_KEY 的联网测试（默认不跑）",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".pylibs", "data", "alembic"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
