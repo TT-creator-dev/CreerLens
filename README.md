@@ -141,7 +141,7 @@ DASHSCOPE_API_KEY=sk-你的北京地域Key
 
 重启后端，侧边栏角标会从"离线样例模式"变成"阿里云百炼 · 实时推理"。
 
-## 接入阿里云百炼（导师硬性要求）
+## 接入阿里云百炼
 
 1. 打开 <https://bailian.console.aliyun.com>，开通"模型服务"，在**北京地域**创建 API Key。
 2. 写进 `.env`：
