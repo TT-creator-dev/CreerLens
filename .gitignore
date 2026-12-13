@@ -45,3 +45,6 @@ desktop.ini
 # --- misc ---
 *.bak
 tmp/
+# --- pnpm / pytest ÁÙÊ±²úÎï ---
+.pnpm-store/
+pytest-cache-files-*/
