@@ -1,0 +1,25 @@
+# 这是一个虚构的示例简历（仅用于演示与测试，不含任何真实个人信息）
+
+李明
+后端开发工程师 | 2 年经验 | 本科
+
+教育背景
+2018-2022 示例大学 软件工程 本科
+
+工作经历
+2022.07-2024.08 示例科技有限公司 Python 后端开发
+- 负责招聘业务线接口开发，使用 FastAPI + SQLAlchemy，支撑日均 80 万请求
+- 引入 Redis 缓存热点岗位，接口 P99 从 620ms 降到 150ms
+- 编写 pytest 自动化用例 120+，接入 GitHub Actions，回归时间从 40 分钟降到 6 分钟
+- 使用 Docker Compose 搭建测试环境，Linux 下完成日志排查与性能压测
+
+项目经历
+简历解析服务（个人项目）
+- 用 pdfplumber 抽取 PDF 文本，调用大模型 API 做结构化抽取，字段准确率 90%
+- 用 Pydantic 校验模型输出，失败自动重试
+
+技能
+Python、FastAPI、SQLAlchemy、MySQL、Redis、Docker、Linux、Git、pytest
+
+自我评价
+习惯先写测试再改代码，喜欢把重复的事情脚本化。
