@@ -23,7 +23,7 @@
   </tr>
 </table>
 
-> 想自己跑一遍：`docker compose up --build`，打开 <http://localhost:8080>，用演示账号 `demo@creerlens.dev` / `demo1234` 或直接访问 `/login?demo=1` 一键进入。
+> 
 
 ---
 
