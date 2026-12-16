@@ -90,7 +90,7 @@ flowchart LR
 每一步都有 Pydantic 契约：`JSON 解析 → schema 校验 → 失败把错误回灌给模型重试（≤3 次）→ 仍失败返回 422 而不是 500`。
 结果按 `sha256(简历 + 岗位 + 模型 + prompt 版本)` 缓存，重复查看不再计费。
 
-核心 Prompt 是仓库里的一等公民：[`backend/app/llm/prompts/`](backend/app/llm/prompts/)，带版本号，改了就升版本（缓存键会自动失效）。
+核心 Prompt 是仓库里的：[`backend/app/llm/prompts/`](backend/app/llm/prompts/)，带版本号，改了就升版本（缓存键会自动失效）。
 
 ## 快速开始
 
