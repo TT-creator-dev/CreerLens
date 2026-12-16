@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     llm_timeout_seconds: int = 60
     llm_max_retries: int = 3
     llm_max_output_tokens: int = 4096
+    # 千问混合思考模型默认会输出 reasoning tokens：延迟高、token 多。
+    # 本项目的任务是结构化抽取与对标，关掉思考性价比最高（实测 10s → 2s，token 少 9 倍）。
+    llm_enable_thinking: bool = False
 
     # ---------- 应用 ----------
     app_name: str = "CreerLens"
@@ -48,7 +51,7 @@ class Settings(BaseSettings):
     # 单日真实调用次数上限（mock 不计入），防止误跑烧钱
     llm_daily_call_limit: int = Field(default=300)
 
-    @field_validator("mock_llm", mode="before")
+    @field_validator("mock_llm", "llm_enable_thinking", mode="before")
     @classmethod
     def _parse_bool(cls, v: object) -> object:
         if isinstance(v, str):

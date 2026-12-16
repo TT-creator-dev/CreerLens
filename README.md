@@ -2,6 +2,8 @@
 
 > 上传简历 + 选一个目标岗位 → 大模型给出**带证据的差距诊断** → 自动排出**能执行的分周学习计划**。
 > 推理底座：**阿里云百炼（DashScope）千问模型**，OpenAI 兼容接口。
+>
+> ✅ **已完成对百炼的真实调用验证**（2026-12-16，北京地域 `qwen3.7-plus`，共 7 次调用 / 23,663 tokens，`request_id` 可在控制台核对）
 
 [![CI](https://github.com/TT-creator-dev/CreerLens/actions/workflows/ci.yml/badge.svg)](https://github.com/TT-creator-dev/CreerLens/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -152,6 +154,7 @@ DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 MOCK_LLM=0
 MODEL_MAIN=qwen3.7-plus     # 匹配 / 计划
 MODEL_FAST=qwen3.8-flash    # 简历结构化，省成本
+LLM_ENABLE_THINKING=0       # 关闭思考链：实测单次 111s → 18.6s，token 少约 9 倍
 ```
 
 3. 代码侧只用了 OpenAI 兼容协议，所以换模型只是改环境变量：
@@ -163,8 +166,23 @@ client.chat.completions.create(
     model="qwen3.7-plus",
     messages=[...],
     response_format={"type": "json_object"},
+    extra_body={"enable_thinking": False},
 )
 ```
+
+### 真实调用验证（已完成）
+
+| 指标 | 实测值（2026-12-16，北京地域） |
+| --- | --- |
+| 调用次数 / 真实 token | 7 次 / 23,663 tokens（全部 `mock=0`） |
+| `request_id` 形态 | `chatcmpl-192bdbd5-…`（可在百炼控制台「模型监控」核对） |
+| 单次匹配耗时 | 关闭思考 18.6s；开启思考 111s（所以默认关闭） |
+| 单次计划耗时 | 33.7s（输出更长） |
+| 结果 | 数据分析岗：81 分 / 3 阶段 / 60 小时计划；后端岗：56 分 / 96 小时计划 |
+
+证据链：`llm_usage` 表逐条记录 `request_id`、model、token、耗时；界面「模型用量」页可直接看到真实调用与离线调用的区分。
+
+![真实调用证据](docs/assets/live-usage.png)
 
 **踩过的坑（都已写进代码/文档）**
 

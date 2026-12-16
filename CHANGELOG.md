@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+- 真实调用阿里云百炼验证：北京地域 `qwen3.7-plus`，7 次调用 / 23,663 tokens，`request_id` 可在控制台核对
+- `LLM_ENABLE_THINKING` 开关（默认关闭）：关闭思考链后单次匹配 111s → 18.6s，token 减少约 9 倍
+- 新增示例简历 `samples/resume-data-analyst.txt`（数据分析方向，用于演示跨岗位匹配）
+
 ### Planned
 - 千问视觉理解：扫描版 PDF 转录
 - 岗位向量检索（RAG）

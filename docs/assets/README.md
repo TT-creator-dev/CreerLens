@@ -10,6 +10,8 @@
 | `analysis.png` | 匹配报告：分数环、五维雷达、缺口清单、学习计划入口 |
 | `plan.png` | 学习计划：分阶段任务表、里程碑、导出 |
 | `api-docs.png` | FastAPI 自动生成的 OpenAPI 文档 |
+| `live-usage.png` | **真实百炼调用**下的「模型用量」页：`mock=0`、真实 `request_id`、token 数 |
+| `live-analysis.png` | **真实调用**产出的匹配报告（思考链关闭，单次约 18s） |
 
 ## 自己重新截图
 

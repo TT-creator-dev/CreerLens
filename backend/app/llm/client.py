@@ -91,7 +91,10 @@ class DashScopeClient(BaseLLMClient):
             "response_format": {"type": "json_object"},
         }
         try:
-            completion = self._client.chat.completions.create(**payload)
+            completion = self._client.chat.completions.create(
+                **payload,
+                extra_body={"enable_thinking": settings.llm_enable_thinking},
+            )
         except APIStatusError as exc:
             hint = ""
             if exc.status_code == 401:
@@ -158,4 +161,5 @@ def describe_mode() -> dict[str, Any]:
         "model_main": settings.model_main,
         "model_fast": settings.model_fast,
         "api_key_configured": settings.api_key_configured,
+        "enable_thinking": settings.llm_enable_thinking,
     }

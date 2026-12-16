@@ -131,7 +131,7 @@ export function JobDetailPage() {
               </button>
               {busy ? (
                 <p className="muted small">
-                  正在调用大模型逐条比对，通常 5–20 秒；结果会缓存，重复查看不再计费。
+                  正在调用大模型逐条比对，通常 15–40 秒；结果会缓存，重复查看不再计费。
                 </p>
               ) : null}
               {error ? <div className="banner banner-error">{error}</div> : null}
