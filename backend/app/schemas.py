@@ -146,6 +146,33 @@ class LearningPlan(BaseModel):
     disclaimer: str = "本计划由大模型生成，仅供学习参考"
 
 
+class GapRequirement(BaseModel):
+    """技能缺口 → 一句话学习需求（喂给 BiliPath 生成知识大纲）。"""
+
+    requirement: str = Field(min_length=4, max_length=500)
+
+    @field_validator("requirement")
+    @classmethod
+    def _strip_and_check(cls, v: str) -> str:
+        text = " ".join(v.split())
+        if len(text) < 4:
+            raise ValueError("需求描述过短（至少 4 个字）")
+        if len(text) > 500:
+            raise ValueError("需求描述过长（最多 500 个字）")
+        return text
+
+
+class GapRequirementIn(BaseModel):
+    gap_name: str = Field(min_length=1, max_length=200)
+
+
+class GapRequirementOut(BaseModel):
+    gap_name: str
+    requirement: str
+    model: str
+    mock: bool
+
+
 # --------------------------------------------------------------------------
 # API 出入参
 # --------------------------------------------------------------------------

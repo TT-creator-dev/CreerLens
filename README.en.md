@@ -55,7 +55,7 @@ MODEL_FAST=qwen3.8-flash
 ## Tests
 
 ```bash
-cd backend && pytest -q     # 19 tests, fully offline
+cd backend && pytest -q     # 20 tests, fully offline
 ruff check backend
 cd frontend && pnpm build
 ```

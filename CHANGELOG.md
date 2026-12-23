@@ -8,11 +8,13 @@
 - 数据库切换为 **MySQL 8.0**（`mysql+pymysql`，数据库 `creerlens`，字符集 utf8mb4）：7 张表全部入库
 - 简历原件（PDF/DOCX 二进制）改为 **LONGBLOB** 存入 `resumes.file_content`，不再依赖本地磁盘
 - `docker compose` 新增 MySQL 服务，API 等待其健康检查后启动
-- CI 新增 `mysql smoke` job（建表 + 种子 + BLOB 往返）；19 项单测仍用 SQLite 临时库，保证快且无外部依赖
+- CI 新增 `mysql smoke` job（建表 + 种子 + BLOB 往返）；20 项单测仍用 SQLite 临时库，保证快且无外部依赖
 
 ### Added
-- `scripts/mysql_smoke.py`：MySQL 冒烟脚本
-- `backend/scripts/migrate_sqlite_to_mysql.py`：从旧版 SQLite 一次性迁移全部数据（含从磁盘补录原件）
+- 匹配报告「技能缺口」新增两个按钮：**去学习（推荐）**（LLM 生成一句话需求 → 打开 BiliPath 自动填入并生成知识大纲）与 **自学习**（直接打开自行填写）
+- 新增 `POST /api/v1/analyses/{id}/gap-requirement` 接口与 `gap_requirement` prompt（v1.0.0，轻量模型 `qwen3.8-flash`，结果 4–500 字契约校验）
+- 前端支持 `VITE_BILIPATH_URL` 配置联合工具地址
+- `backend/scripts/` 新增 SQLite → MySQL 迁移脚本；`scripts/mysql_smoke.py` 冒烟脚本
 - 真实调用阿里云百炼验证：北京地域 `qwen3.7-plus`，7 次调用 / 27,014 tokens，`request_id` 可在控制台核对
 - `LLM_ENABLE_THINKING` 开关（默认关闭）：关闭思考链后单次匹配 111s → 18.6s，token 减少约 9 倍
 - 新增示例简历 `samples/resume-data-analyst.txt`（数据分析方向，用于演示跨岗位匹配）

@@ -67,6 +67,7 @@ CreerLens 把这件事拆成三步可验证的推理：
 | 学习计划 | 三阶段排期、任务工时、资源检索词、里程碑与验收标准、作品集建议 |
 | 导出 | Markdown 直接进仓库；打印版 HTML 可在浏览器里"另存为 PDF" |
 | 可观测 | 每次模型调用都落库：模型名、`request_id`、token、耗时（"确实接了百炼"的证据） |
+| 学习闭环 | 每个技能缺口两个按钮：**去学习（推荐）** —— LLM 把缺口转成一句话需求并带参数打开 BiliPath 自动生成知识大纲；**自学习** —— 直接打开 BiliPath 自行填写 |
 
 ## 架构
 
@@ -93,6 +94,20 @@ flowchart LR
 结果按 `sha256(简历 + 岗位 + 模型 + prompt 版本)` 缓存，重复查看不再计费。
 
 核心 Prompt 是仓库里的：[`backend/app/llm/prompts/`](backend/app/llm/prompts/)，带版本号，改了就升版本（缓存键会自动失效）。
+
+## 与 BiliPath 学习工具联合
+
+匹配报告的「技能缺口」卡片下有两个按钮：
+
+| 按钮 | 行为 |
+| --- | --- |
+| **去学习（推荐）** | 调用 `POST /api/v1/analyses/{id}/gap-requirement`，由 LLM 把该缺口转成一句第一人称学习需求（如"我想系统学习 TypeScript，能独立使用 TS 重构一个 React 组件库…"）；再以 `?req=<需求>&gap=<缺口>&source=creerlens` 打开 BiliPath，它读取参数**自动填入左侧输入框并点击"生成知识大纲"** |
+| **自学习** | 直接打开 BiliPath 首页，由用户自己输入需求 |
+
+- BiliPath 地址通过前端环境变量 `VITE_BILIPATH_URL` 配置（默认 `http://192.168.31.246:7860`，局域网工具）；
+- 需求长度受契约约束（4–500 字），超界时 BiliPath 只填入不自动生成——两端规则一致；
+- BiliPath 需要在它自己的设置里配置 LLM 凭证，属于该工具的配置，不在本仓库内；
+- 需求生成用轻量模型 `qwen3.8-flash`，一次调用成本极低；同一缺口在进程内有缓存。
 
 ## 快速开始
 
@@ -231,6 +246,7 @@ GET  /api/v1/jobs?q=                    GET  /api/v1/jobs/{id}
 POST /api/v1/applications               GET  /api/v1/applications
 POST /api/v1/applications/{id}/analyze  GET  /api/v1/analyses[/{id}]
 POST /api/v1/analyses/{id}/plan         GET  /api/v1/plans/{id}
+POST /api/v1/analyses/{id}/gap-requirement   # 技能缺口 → 一句话学习需求（BiliPath 联动）
 GET  /api/v1/analyses/{id}/export?format=md|html
 GET  /api/v1/plans/{id}/export?format=md|html
 GET  /api/v1/system/health|llm|usage
@@ -251,7 +267,7 @@ CreerLens/
 │  │  ├─ schemas.py        # Pydantic 契约（同时约束 LLM 输出）
 │  │  └─ main.py
 │  ├─ scripts/             # migrate_sqlite_to_mysql.py（SQLite → MySQL 迁移）
-│  └─ tests/               # 19 项离线测试（SQLite 临时库）
+│  └─ tests/               # 20 项离线测试（SQLite 临时库）
 ├─ scripts/
 │  └─ mysql_smoke.py       # MySQL 建表 + 种子 + BLOB 往返冒烟（CI 用）
 ├─ frontend/src/
@@ -266,7 +282,7 @@ CreerLens/
 ## 测试与质量
 
 ```bash
-cd backend && pytest -q          # 19 passed，全程 MOCK_LLM=1，不联网不计费
+cd backend && pytest -q          # 20 passed，全程 MOCK_LLM=1，不联网不计费
 ruff check backend               # 代码规范
 cd frontend && pnpm build        # 类型检查 + 构建
 ```

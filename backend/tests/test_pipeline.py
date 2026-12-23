@@ -152,7 +152,7 @@ def test_prompt_templates_render_all_placeholders() -> None:
     from app.llm.prompts import get_prompt, prompt_versions
 
     versions = prompt_versions()
-    assert set(versions) == {"resume_extract", "match", "plan"}
+    assert set(versions) == {"resume_extract", "match", "plan", "gap_requirement"}
     match = get_prompt("match")
     text = match.render(
         job_title="后端",
@@ -163,3 +163,14 @@ def test_prompt_templates_render_all_placeholders() -> None:
         profile_json="{}",
     )
     assert "{{" not in text and "后端" in text
+
+    gap = get_prompt("gap_requirement")
+    gap_text = gap.render(
+        job_title="后端",
+        gap_name="Kubernetes",
+        priority="P0",
+        why="岗位要求容器编排",
+        jd_evidence="熟悉 K8s",
+        resume_note="简历未见",
+    )
+    assert "{{" not in gap_text and "Kubernetes" in gap_text

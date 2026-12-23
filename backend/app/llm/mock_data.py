@@ -383,4 +383,7 @@ def respond(step: str, hints: dict[str, Any] | None = None) -> dict[str, Any]:
         return build_report(hints)
     if step == "plan":
         return build_plan(hints)
+    if step == "gap_requirement":
+        gap = str(hints.get("gap_name") or "这项技能").strip()
+        return {"requirement": f"我想系统学习 {gap}，能独立完成一个可演示的小项目并讲清其中的关键取舍。"}
     raise ValueError(f"未知的 mock 步骤: {step}")

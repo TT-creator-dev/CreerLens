@@ -4,6 +4,11 @@ import { Card, DimensionBars, PriorityChip, RadarChart, ScoreRing, Spinner } fro
 import { ApiError, api } from "../lib/api";
 import type { Analysis, Plan } from "../types";
 
+// BiliPath 联合工具地址：可用 VITE_BILIPATH_URL 覆盖（默认是局域网里那台）
+const BILIPATH_URL = (
+  (import.meta.env.VITE_BILIPATH_URL as string | undefined) || "http://192.168.31.246:7860"
+).replace(/\/+$/, "");
+
 export function AnalysisPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -14,6 +19,8 @@ export function AnalysisPage() {
   const [level, setLevel] = useState("有基础");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [reqBusy, setReqBusy] = useState<string | null>(null);
+  const [reqError, setReqError] = useState("");
 
   useEffect(() => {
     if (!id) return;
@@ -37,6 +44,35 @@ export function AnalysisPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  /** 去学习（推荐）：先用 LLM 把缺口转成一句需求，再带着 req/gap/source 打开 BiliPath，由它自动填入并生成大纲。 */
+  async function goLearn(gapName: string) {
+    if (!analysis) return;
+    // 必须在点击的同步阶段先开窗口，否则 await 之后会被浏览器当成弹窗拦截
+    const win = window.open("", "_blank");
+    setReqBusy(gapName);
+    setReqError("");
+    try {
+      const res = await api.gapRequirement(analysis.id, gapName);
+      const query = new URLSearchParams({
+        req: res.requirement,
+        gap: gapName,
+        source: "creerlens",
+      });
+      const url = `${BILIPATH_URL}/?${query.toString()}`;
+      if (win) win.location.href = url;
+      else window.location.href = url;
+    } catch (err) {
+      win?.close();
+      setReqError(err instanceof ApiError ? err.message : "生成学习需求失败，请稍后重试");
+    } finally {
+      setReqBusy(null);
+    }
+  }
+
+  function selfLearn() {
+    window.open(`${BILIPATH_URL}/`, "_blank", "noopener,noreferrer");
   }
 
   if (!analysis) {
@@ -121,6 +157,7 @@ export function AnalysisPage() {
           <div className="card-title" style={{ marginBottom: 12 }}>
             技能缺口 <span className="sub">按优先级排序</span>
           </div>
+          {reqError ? <div className="banner banner-error" style={{ marginBottom: 10 }}>{reqError}</div> : null}
           {report.missing_skills.length === 0 ? (
             <p className="muted small">岗位要求项基本都有对应证据，暂无明显硬缺口。</p>
           ) : (
@@ -142,6 +179,29 @@ export function AnalysisPage() {
                       岗位原文：{gap.jd_evidence}
                     </div>
                   ) : null}
+                  <div className="row" style={{ marginTop: 10, gap: 8 }}>
+                    <button
+                      className="btn btn-sm btn-primary"
+                      disabled={reqBusy === gap.name}
+                      onClick={() => goLearn(gap.name)}
+                      title="用 AI 把缺口转成一句学习需求，并在 BiliPath 自动生成知识大纲"
+                    >
+                      {reqBusy === gap.name ? (
+                        <>
+                          <Spinner /> 生成中…
+                        </>
+                      ) : (
+                        "去学习（推荐）"
+                      )}
+                    </button>
+                    <button
+                      className="btn btn-sm"
+                      onClick={selfLearn}
+                      title="打开 BiliPath，自己填写需求"
+                    >
+                      自学习
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

@@ -6,11 +6,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.core.config import settings
 from app.core.db import get_db
 from app.llm.client import LLMError
 from app.llm.structured import LLMContractError
 from app.models import Analysis, Application, Plan, User
-from app.schemas import AnalysisOut, PlanIn, PlanOut
+from app.schemas import (
+    AnalysisOut,
+    GapRequirementIn,
+    GapRequirementOut,
+    PlanIn,
+    PlanOut,
+)
 from app.services import exporter, pipeline
 
 router = APIRouter(tags=["analysis"])
@@ -95,6 +102,29 @@ def create_plan(
     analysis = _get_analysis(db, analysis_id, user)
     plan = _run_or_error(pipeline.build_plan, db, analysis, payload.model_dump())
     return PlanOut.model_validate(plan)
+
+
+@router.post(
+    "/analyses/{analysis_id}/gap-requirement", response_model=GapRequirementOut
+)
+def gap_requirement(
+    analysis_id: int,
+    payload: GapRequirementIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> GapRequirementOut:
+    analysis = _get_analysis(db, analysis_id, user)
+    gaps = (analysis.report_json or {}).get("missing_skills") or []
+    gap = next((g for g in gaps if g.get("name") == payload.gap_name), None)
+    if gap is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "该缺口不在本次分析结果中（请刷新页面后重试）")
+    result = _run_or_error(pipeline.build_gap_requirement, db, analysis, gap)
+    return GapRequirementOut(
+        gap_name=str(gap.get("name", "")),
+        requirement=result.requirement,
+        model=settings.model_fast,
+        mock=settings.mock_llm,
+    )
 
 
 @router.get("/analyses/{analysis_id}/plans", response_model=list[PlanOut])

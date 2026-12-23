@@ -1,6 +1,7 @@
 import type {
   Analysis,
   Application,
+  GapRequirementOut,
   Job,
   LLMInfo,
   Plan,
@@ -119,6 +120,12 @@ export const api = {
     return request<Plan>(`/analyses/${analysisId}/plan`, {
       method: "POST",
       body: JSON.stringify(input),
+    });
+  },
+  gapRequirement(analysisId: number, gapName: string) {
+    return request<GapRequirementOut>(`/analyses/${analysisId}/gap-requirement`, {
+      method: "POST",
+      body: JSON.stringify({ gap_name: gapName }),
     });
   },
   getPlan(id: number) {

@@ -158,6 +158,13 @@ export interface LLMInfo {
   prompts: Record<string, string>;
 }
 
+export interface GapRequirementOut {
+  gap_name: string;
+  requirement: string;
+  model: string;
+  mock: boolean;
+}
+
 export interface UsageRow {
   id: number;
   step: string;

@@ -145,6 +145,41 @@ def test_reject_short_resume(client: TestClient, auth_headers: dict) -> None:
     assert "过少" in resp.json()["detail"]
 
 
+def test_gap_requirement_for_bilipath(client: TestClient, auth_headers: dict) -> None:
+    """技能缺口 → 一句话需求（喂给 BiliPath）。"""
+    jobs = client.get("/api/v1/jobs", headers=auth_headers).json()
+    job = next(j for j in jobs if "前端" in j["title"])  # 后端简历投前端岗，必然有缺口
+    resume = _upload(client, auth_headers)
+    app_id = client.post(
+        "/api/v1/applications",
+        headers=auth_headers,
+        json={"job_id": job["id"], "resume_id": resume["id"]},
+    ).json()["id"]
+    analysis = client.post(f"/api/v1/applications/{app_id}/analyze", headers=auth_headers).json()
+    gaps = analysis["report_json"]["missing_skills"]
+    assert gaps, "模拟引擎应对不匹配的岗位给出缺口"
+    gap_name = gaps[0]["name"]
+
+    resp = client.post(
+        f"/api/v1/analyses/{analysis['id']}/gap-requirement",
+        headers=auth_headers,
+        json={"gap_name": gap_name},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["gap_name"] == gap_name
+    assert 4 <= len(body["requirement"]) <= 500
+    assert gap_name in body["requirement"] or gap_name.lower() in body["requirement"].lower()
+    assert body["mock"] is True
+
+    missing = client.post(
+        f"/api/v1/analyses/{analysis['id']}/gap-requirement",
+        headers=auth_headers,
+        json={"gap_name": "不存在的技能"},
+    )
+    assert missing.status_code == 404
+
+
 def test_requires_auth(client: TestClient) -> None:
     assert client.get("/api/v1/jobs").status_code == 401
     assert client.post("/api/v1/resumes").status_code == 401

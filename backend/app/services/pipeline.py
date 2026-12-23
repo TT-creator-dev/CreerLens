@@ -23,7 +23,7 @@ from app.llm.client import LLMError, LLMResponse, get_llm_client
 from app.llm.prompts import get_prompt, prompt_versions
 from app.llm.structured import call_structured
 from app.models import Analysis, Application, Job, LLMUsage, Plan, Resume
-from app.schemas import LearningPlan, MatchReport, ResumeProfile
+from app.schemas import GapRequirement, LearningPlan, MatchReport, ResumeProfile
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -341,6 +341,55 @@ def build_plan(db: Session, analysis: Analysis, params: dict, *, force: bool = F
     db.commit()
     db.refresh(record)
     return record
+
+
+def build_gap_requirement(db: Session, analysis: Analysis, gap: dict, *, force: bool = False) -> GapRequirement:
+    """把匹配报告里的某个技能缺口转成一句话学习需求（供 BiliPath 使用）。
+
+    - 用轻量模型（qwen3.8-flash），输入只有几条字段，成本极低；
+    - 结果仍走 Pydantic 契约（requirement 4–500 字），失败会自动重试；
+    - 同一缺口重复点击会复用本次进程内的缓存，避免重复计费。
+    """
+    job = analysis.application.job if analysis.application else None
+    prompt = get_prompt("gap_requirement")
+    cache = _gap_requirement_cache
+    key = cache_key(
+        "gap_requirement",
+        analysis.id,
+        gap.get("name"),
+        gap.get("why"),
+        prompt.version,
+        settings.model_fast,
+        settings.mock_llm,
+    )
+    if not force and key in cache:
+        return cache[key]
+
+    user = prompt.render(
+        job_title=job.title if job else "目标岗位",
+        gap_name=gap.get("name", ""),
+        priority=gap.get("priority", "P1"),
+        why=gap.get("why", "") or "岗位要求中明确提到，简历侧缺少可验证证据",
+        jd_evidence=gap.get("jd_evidence", "") or "（岗位要求未给出原文）",
+        resume_note="简历中未体现可验证的相关经历",
+    )
+    result = _run_step(
+        db,
+        step="gap_requirement",
+        schema=GapRequirement,
+        model=settings.model_fast,
+        user_prompt=user,
+        hints={"gap_name": gap.get("name", "")},
+        temperature=0.4,
+    )
+    if len(cache) > 500:
+        cache.clear()
+    cache[key] = result
+    return result
+
+
+# 进程内缓存：同一缺口不必每次点都重新调模型
+_gap_requirement_cache: dict[str, GapRequirement] = {}
 
 
 def usage_summary(db: Session, limit: int = 20) -> dict:
