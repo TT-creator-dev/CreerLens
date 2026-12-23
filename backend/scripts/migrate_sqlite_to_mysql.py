@@ -100,11 +100,14 @@ def main() -> int:
                         if isinstance(col.type, DateTime):
                             value = _parse_dt(value)
                         values[col.name] = value
-                    if model is models.Resume:
-                        if not values.get("file_content") and values.get("storage_path"):
-                            p = Path(str(values["storage_path"]))
-                            if p.exists():
-                                values["file_content"] = p.read_bytes()
+                    if (
+                        model is models.Resume
+                        and not values.get("file_content")
+                        and values.get("storage_path")
+                    ):
+                        p = Path(str(values["storage_path"]))
+                        if p.exists():
+                            values["file_content"] = p.read_bytes()
                     s_dst.add(model(**values))
                 s_dst.commit()
                 counts[table.name] = len(rows)
