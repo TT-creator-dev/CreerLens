@@ -17,8 +17,9 @@ services:
       timeout: 3s
       retries: 20
     restart: unless-stopped
+    # 宿主机映射到 3307，避免与本机已装的 MySQL(3306) 冲突；容器内仍是 3306
     ports:
-      - "3306:3306"
+      - "3307:3306"
 
   api:
     build:

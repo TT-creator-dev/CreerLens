@@ -106,7 +106,7 @@ docker compose up --build
 - 前端：<http://localhost:8080>
 - 后端文档：<http://localhost:8000/docs>
 - **默认 `MOCK_LLM=1`**：不需要任何 Key 就能点完整流程。
-- Compose 里自带 **MySQL 8.0** 服务（`mysql` 容器），建库、建表自动完成。
+- Compose 里自带 **MySQL 8.0** 服务（`mysql` 容器），建库、建表自动完成；宿主机映射端口用 **3307**（避开本机已有的 3306），容器内仍是 `mysql:3306`。
 
 ### 方式二：本地开发（MySQL 8.0）
 
