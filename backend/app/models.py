@@ -5,10 +5,26 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.dialects.mysql import LONGBLOB, MEDIUMTEXT
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+
+# 长文本在 MySQL 的 TEXT(64KB) 里可能撑不住（中文 3 字节/字），统一升级为 MEDIUMTEXT
+LongText = Text().with_variant(MEDIUMTEXT(), "mysql")
+# 简历原件上限 10MB，MySQL 的 BLOB 只有 64KB，所以必须用 LONGBLOB
+ResumeBlob = LargeBinary().with_variant(LONGBLOB(), "mysql")
 
 
 def utcnow() -> datetime:
@@ -40,7 +56,9 @@ class Resume(Base, TimestampMixin):
     mime: Mapped[str] = mapped_column(String(120), default="")
     size_bytes: Mapped[int] = mapped_column(Integer, default=0)
     storage_path: Mapped[str] = mapped_column(String(500), default="")
-    raw_text: Mapped[str] = mapped_column(Text, default="")
+    # 简历原件（PDF/DOCX 的二进制）直接存数据库；storage_path 仅在 STORAGE=local 时作为额外副本路径
+    file_content: Mapped[bytes | None] = mapped_column(ResumeBlob, nullable=True)
+    raw_text: Mapped[str] = mapped_column(LongText, default="")
     profile_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     parse_status: Mapped[str] = mapped_column(String(20), default="pending")  # pending|ok|text_too_short|failed
     parse_error: Mapped[str] = mapped_column(Text, default="")
@@ -58,7 +76,7 @@ class Job(Base, TimestampMixin):
     level: Mapped[str] = mapped_column(String(60), default="")
     location: Mapped[str] = mapped_column(String(120), default="")
     salary_range: Mapped[str] = mapped_column(String(60), default="")
-    description: Mapped[str] = mapped_column(Text, default="")
+    description: Mapped[str] = mapped_column(LongText, default="")
     requirements_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
     weights_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     is_seed: Mapped[bool] = mapped_column(default=False)

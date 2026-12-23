@@ -45,7 +45,8 @@ class Settings(BaseSettings):
     storage_dir: str = "./data/uploads"
     max_upload_mb: int = 10
     resume_retention_days: int = 30
-    storage: str = "local"
+    # db = 简历原件存进数据库（默认，LONGBLOB）；local = 同时落一份到磁盘（STORAGE_DIR）
+    storage: str = "db"
 
     # ---------- 计费保护 ----------
     # 单日真实调用次数上限（mock 不计入），防止误跑烧钱

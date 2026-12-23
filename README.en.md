@@ -21,7 +21,7 @@
 ## Architecture
 
 ```
-React (Vite + TS) ──REST──► FastAPI ──► SQLite/PostgreSQL
+React (Vite + TS) ──REST──► FastAPI ──► MySQL 8 (7 tables + resume LONGBLOB)
                               ├──► LLM abstraction ──► DashScope (OpenAI-compatible)
                               └──► Mock engine (offline demo & CI)
 ```

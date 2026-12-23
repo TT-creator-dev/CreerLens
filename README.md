@@ -73,8 +73,8 @@ CreerLens 把这件事拆成三步可验证的推理：
 ```mermaid
 flowchart LR
   U["React 前端<br/>Vite + TS"] -->|"REST / JSON"| A["FastAPI<br/>/api/v1"]
-  A --> S[("SQLite / PostgreSQL")]
-  A --> F["本地文件存储<br/>(可切 OSS)"]
+  A --> S[("MySQL 8<br/>7 张表 + 简历原件 LONGBLOB")]
+  A -.->|"可选：STORAGE=local"| F["本地文件副本"]
   A --> L{"LLM 抽象层"}
   L -->|"DashScopeClient"| Q["阿里云百炼<br/>OpenAI 兼容 /chat/completions"]
   L -->|"MockLLMClient"| M["内置样例引擎"]
@@ -106,29 +106,39 @@ docker compose up --build
 - 前端：<http://localhost:8080>
 - 后端文档：<http://localhost:8000/docs>
 - **默认 `MOCK_LLM=1`**：不需要任何 Key 就能点完整流程。
+- Compose 里自带 **MySQL 8.0** 服务（`mysql` 容器），建库、建表自动完成。
 
-### 方式二：本地开发
+### 方式二：本地开发（MySQL 8.0）
 
 ```bash
-# 后端（Python 3.11+）
+# 1) 建库建用户（root 登录 MySQL 后执行）
+#    CREATE DATABASE creerlens DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+#    CREATE USER 'creerlens'@'localhost' IDENTIFIED BY '你的密码';
+#    GRANT ALL PRIVILEGES ON creerlens.* TO 'creerlens'@'localhost';
+
+# 2) 后端（Python 3.11+）
 cd backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp ../.env.example ../.env        # 按需修改；默认就是离线模式
+cp ../.env.example ../.env        # 填 DATABASE_URL（MySQL）与 DASHSCOPE_API_KEY
 uvicorn app.main:app --reload --port 8000
 
-# 前端（Node 20+ / pnpm 9+）
+# 3) 前端（Node 20+ / pnpm 10+）
 cd frontend
 pnpm install
 pnpm dev                          # http://localhost:5173
 ```
 
-首次启动会自动建表、灌入 6 条示例岗位，并创建演示账号：
+首次启动会自动建 7 张表、灌入 6 条示例岗位，并创建演示账号：
 
 ```
 邮箱：demo@creerlens.dev
 密码：demo1234
 ```
+
+**数据都在哪里**：`users / resumes / jobs / applications / analyses / plans / llm_usage` 七张表全部在 MySQL；
+简历原件（PDF/DOCX 的二进制）以 `LONGBLOB` 存在 `resumes.file_content`，**不依赖本地磁盘**。
+想从旧版 SQLite 迁过来：`python backend/scripts/migrate_sqlite_to_mysql.py --source data/creerlens.db --force`。
 
 ### 切换到真实模型
 
@@ -200,8 +210,9 @@ client.chat.completions.create(
 | `DASHSCOPE_API_KEY` | 空 | 百炼 API Key（北京地域） |
 | `DASHSCOPE_BASE_URL` | 北京兼容模式地址 | 也支持业务空间专属域名 |
 | `MODEL_MAIN` / `MODEL_FAST` | `qwen3.7-plus` / `qwen3.8-flash` | 主力 / 轻量模型 |
-| `DATABASE_URL` | `sqlite:///./data/creerlens.db` | 可换 PostgreSQL |
-| `STORAGE_DIR` | `./data/uploads` | 简历原件目录 |
+| `DATABASE_URL` | `mysql+pymysql://…@127.0.0.1:3306/creerlens?charset=utf8mb4` | 也可切回 SQLite（测试/试玩用） |
+| `STORAGE` | `db` | `db` = 原件存 MySQL LONGBLOB；`local` = 额外落磁盘副本 |
+| `STORAGE_DIR` | `./data/uploads` | 仅 `STORAGE=local` 时使用 |
 | `MAX_UPLOAD_MB` | `10` | 上传大小上限 |
 | `RESUME_RETENTION_DAYS` | `30` | 简历保留策略（README 声明） |
 | `SECRET_KEY` | dev 占位 | 会话签名密钥，**生产必须换** |
@@ -239,7 +250,10 @@ CreerLens/
 │  │  ├─ models.py         # ORM
 │  │  ├─ schemas.py        # Pydantic 契约（同时约束 LLM 输出）
 │  │  └─ main.py
-│  └─ tests/               # 19 项离线测试
+│  ├─ scripts/             # migrate_sqlite_to_mysql.py（SQLite → MySQL 迁移）
+│  └─ tests/               # 19 项离线测试（SQLite 临时库）
+├─ scripts/
+│  └─ mysql_smoke.py       # MySQL 建表 + 种子 + BLOB 往返冒烟（CI 用）
 ├─ frontend/src/
 │  ├─ pages/               # 首页 / 简历 / 岗位 / 分析 / 计划 / 用量
 │  ├─ components/          # 布局、评分环、SVG 雷达图
@@ -269,7 +283,7 @@ CI（GitHub Actions）跑 ruff + pytest + 前端构建 + Key 泄露扫描。
 
 ## 设计取舍与已知限制
 
-- **为什么用 SQLite 而不是一堆中间件**：一个人、两周、要能答辩现场跑起来。`DATABASE_URL` 可换 PostgreSQL，ORM 层没做任何 SQLite 专属假设。
+- **为什么用 MySQL，而测试用 SQLite**：产品数据都在 MySQL 8（7 张表，简历原件 LONGBLOB），符合招聘系统的常规选型；`pytest` 用 SQLite 临时库跑，保证 CI 快且不依赖外部服务；CI 另有一个 `mysql smoke` job 专门验证 MySQL 建表与 BLOB 往返。ORM 层没有方言专属写法，`DATABASE_URL` 一改即可换库。
 - **为什么不用 Tailwind**：前端样式是手写 CSS 变量 + 少量组件，构建链更短（无 PostCSS 依赖），在评审机器上更不容易翻车。
 - **学习计划不给 URL**：只给"资源名 + 检索关键词"，因为模型最容易在这里编造链接。宁可少给，不给错的。
 - **扫描版 PDF 不支持 OCR**：抽取文字过少会明确报错并要求换文件（后续可通过千问视觉理解补齐）。
@@ -291,7 +305,7 @@ CI（GitHub Actions）跑 ruff + pytest + 前端构建 + Key 泄露扫描。
 - [ ] 千问视觉理解：扫描版 PDF / 图片简历的 OCR 转录
 - [ ] RAG：把岗位库做成向量检索，支持"帮我找最匹配的岗位"
 - [ ] SSE 流式输出，让诊断过程可见
-- [ ] 阿里云 OSS 存原件 + 函数计算部署（`STORAGE=oss` 开关已留）
+- [ ] 阿里云 OSS 存原件（当前原件已入库，OSS 仅预留配置）+ 函数计算部署
 - [ ] 评估集：20 份标注简历，量化"缺口识别准确率"
 
 ## 贡献

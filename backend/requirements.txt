@@ -10,6 +10,8 @@ email-validator>=2.1
 # --- data ---
 SQLAlchemy>=2.0,<3
 alembic>=1.13
+# MySQL 驱动（纯 Python，无需编译）；[rsa] 带上 cryptography 以支持 caching_sha2_password
+PyMySQL[rsa]>=1.1
 
 # --- llm (OpenAI-compatible client for DashScope) ---
 openai>=1.40

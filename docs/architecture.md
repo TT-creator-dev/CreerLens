@@ -7,7 +7,7 @@ HTTP 层     api/routers/*        参数校验、鉴权、错误码映射（422 
 业务层      services/pipeline    三步链路编排、缓存、用量落库、费用闸门
 契约层      schemas.py           Pydantic 模型：既约束 API 出入参，也约束 LLM 输出
 模型层      llm/*                客户端抽象（真实 / Mock）、结构化校验、prompt 资产
-持久层      models.py + core/db  SQLAlchemy 2.0，SQLite 默认，可切 PostgreSQL
+持久层      models.py + core/db  SQLAlchemy 2.0，MySQL 8（默认；测试用 SQLite）
 ```
 
 设计原则：**LLM 只是业务层依赖的一个接口**。`BaseLLMClient` 有两个实现（`DashScopeClient` / `MockLLMClient`），

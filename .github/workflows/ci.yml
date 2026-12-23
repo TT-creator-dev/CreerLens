@@ -37,6 +37,42 @@ jobs:
         working-directory: backend
         run: pytest -q --cov=app --cov-report=term-missing
 
+  mysql-smoke:
+    name: mysql smoke (schema + LONGBLOB)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: creerlens
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      MOCK_LLM: "1"
+      DATABASE_URL: mysql+pymysql://root:root@127.0.0.1:3306/creerlens?charset=utf8mb4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run MySQL smoke (create_all + seed + blob round-trip)
+        run: python scripts/mysql_smoke.py
+
   frontend:
     name: frontend (typecheck + build)
     runs-on: ubuntu-latest

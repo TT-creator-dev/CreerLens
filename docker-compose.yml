@@ -1,4 +1,25 @@
 services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: creerlens
+      MYSQL_USER: creerlens
+      MYSQL_PASSWORD: creerlens
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - creerlens-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+
   api:
     build:
       context: .
@@ -11,10 +32,15 @@ services:
       MODEL_MAIN: ${MODEL_MAIN:-qwen3.7-plus}
       MODEL_FAST: ${MODEL_FAST:-qwen3.8-flash}
       SECRET_KEY: ${SECRET_KEY:-dev-only-change-me-in-production}
-      DATABASE_URL: sqlite:////app/data/creerlens.db
+      # 全部数据（含简历原件 BLOB）都存 MySQL
+      DATABASE_URL: mysql+pymysql://creerlens:creerlens@mysql:3306/creerlens?charset=utf8mb4
+      STORAGE: ${STORAGE:-db}
       STORAGE_DIR: /app/data/uploads
     volumes:
       - creerlens-data:/app/data
+    depends_on:
+      mysql:
+        condition: service_healthy
     ports:
       - "8000:8000"
     restart: unless-stopped
@@ -31,3 +57,4 @@ services:
 
 volumes:
   creerlens-data:
+  creerlens-mysql:

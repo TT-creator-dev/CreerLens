@@ -14,7 +14,11 @@ from app.core.db import get_db
 from app.models import Resume, User
 from app.schemas import ResumeOut
 from app.services import pipeline
-from app.services.resume_parser import ResumeParseError, extract_text, validate_upload
+from app.services.resume_parser import (
+    ResumeParseError,
+    extract_text_from_bytes,
+    validate_upload,
+)
 
 router = APIRouter(prefix="/resumes", tags=["resumes"])
 
@@ -33,13 +37,18 @@ async def upload_resume(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
 
     suffix = Path(filename).suffix.lower()
-    stored = settings.storage_path / f"{uuid.uuid4().hex}{suffix}"
-    stored.write_bytes(content)
+    stored_path = ""
+    if settings.storage == "local":
+        # 可选：额外落一份磁盘副本；默认 storage=db，原件直接进数据库
+        stored = settings.storage_path / f"{uuid.uuid4().hex}{suffix}"
+        stored.write_bytes(content)
+        stored_path = str(stored)
 
     try:
-        raw_text = extract_text(stored)
+        raw_text = extract_text_from_bytes(content, suffix)
     except ResumeParseError as exc:
-        stored.unlink(missing_ok=True)
+        if stored_path:
+            Path(stored_path).unlink(missing_ok=True)
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from exc
 
     resume = Resume(
@@ -47,7 +56,8 @@ async def upload_resume(
         filename=filename,
         mime=file.content_type or "",
         size_bytes=len(content),
-        storage_path=str(stored),
+        storage_path=stored_path,
+        file_content=content,
         raw_text=raw_text,
         text_hash=hashlib.sha256(raw_text.encode("utf-8")).hexdigest(),
         parse_status="pending",
@@ -108,6 +118,7 @@ def delete_resume(
     resume = db.get(Resume, resume_id)
     if not resume or resume.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "简历不存在")
-    Path(resume.storage_path).unlink(missing_ok=True)
+    if resume.storage_path:
+        Path(resume.storage_path).unlink(missing_ok=True)
     db.delete(resume)
     db.commit()

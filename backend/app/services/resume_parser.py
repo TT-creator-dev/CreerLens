@@ -1,7 +1,11 @@
-"""简历文件 → 纯文本。支持 PDF / DOCX / TXT / MD。"""
+"""简历文件 → 纯文本。支持 PDF / DOCX / TXT / MD。
+
+现在简历原件也存进数据库（LONGBLOB），所以解析入口同时支持「字节流」与「文件路径」。
+"""
 
 from __future__ import annotations
 
+import io
 import re
 from pathlib import Path
 
@@ -21,20 +25,20 @@ def _normalize(text: str) -> str:
     return text.strip()
 
 
-def _extract_pdf(path: Path) -> str:
+def _extract_pdf(stream: io.BytesIO) -> str:
     import pdfplumber
 
     chunks: list[str] = []
-    with pdfplumber.open(str(path)) as pdf:
+    with pdfplumber.open(stream) as pdf:
         for page in pdf.pages[:MAX_PAGES]:
             chunks.append(page.extract_text() or "")
     return "\n".join(chunks)
 
 
-def _extract_docx(path: Path) -> str:
+def _extract_docx(stream: io.BytesIO) -> str:
     import docx
 
-    document = docx.Document(str(path))
+    document = docx.Document(stream)
     parts = [p.text for p in document.paragraphs]
     for table in document.tables:
         for row in table.rows:
@@ -44,8 +48,7 @@ def _extract_docx(path: Path) -> str:
     return "\n".join(parts)
 
 
-def _extract_txt(path: Path) -> str:
-    raw = path.read_bytes()
+def _decode_txt(raw: bytes) -> str:
     for encoding in ("utf-8", "utf-8-sig", "gb18030", "latin-1"):
         try:
             return raw.decode(encoding)
@@ -54,17 +57,18 @@ def _extract_txt(path: Path) -> str:
     return raw.decode("utf-8", errors="ignore")
 
 
-def extract_text(path: Path) -> str:
-    suffix = path.suffix.lower()
+def extract_text_from_bytes(content: bytes, suffix: str) -> str:
+    """从上传的原始字节解析简历文本（不落盘）。"""
+    suffix = (suffix or "").lower()
     if suffix not in SUPPORTED_EXTENSIONS:
         raise ResumeParseError(f"不支持的文件类型 {suffix}，请上传 PDF/DOCX/TXT/MD")
     try:
         if suffix == ".pdf":
-            text = _extract_pdf(path)
+            text = _extract_pdf(io.BytesIO(content))
         elif suffix == ".docx":
-            text = _extract_docx(path)
+            text = _extract_docx(io.BytesIO(content))
         else:
-            text = _extract_txt(path)
+            text = _decode_txt(content)
     except ResumeParseError:
         raise
     except Exception as exc:  # 解析库抛出的各种异常
@@ -77,6 +81,11 @@ def extract_text(path: Path) -> str:
             "请上传可复制文字的 PDF，或改传 DOCX/TXT。"
         )
     return text
+
+
+def extract_text(path: Path) -> str:
+    """兼容旧入口：从磁盘文件解析（测试与脚本用）。"""
+    return extract_text_from_bytes(path.read_bytes(), path.suffix)
 
 
 def validate_upload(filename: str, size_bytes: int, max_mb: int) -> None:
