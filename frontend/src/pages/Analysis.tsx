@@ -154,8 +154,17 @@ export function AnalysisPage() {
         </Card>
 
         <Card>
-          <div className="card-title" style={{ marginBottom: 12 }}>
-            技能缺口 <span className="sub">按优先级排序</span>
+          <div className="row spread" style={{ marginBottom: 12 }}>
+            <div className="card-title">
+              技能缺口 <span className="sub">按优先级排序</span>
+            </div>
+            <button
+              className="btn btn-sm"
+              onClick={selfLearn}
+              title="打开 BiliPath，自己填写学习需求"
+            >
+              自学习
+            </button>
           </div>
           {reqError ? <div className="banner banner-error" style={{ marginBottom: 10 }}>{reqError}</div> : null}
           {report.missing_skills.length === 0 ? (
@@ -193,13 +202,6 @@ export function AnalysisPage() {
                       ) : (
                         "去学习（推荐）"
                       )}
-                    </button>
-                    <button
-                      className="btn btn-sm"
-                      onClick={selfLearn}
-                      title="打开 BiliPath，自己填写需求"
-                    >
-                      自学习
                     </button>
                   </div>
                 </div>

@@ -11,7 +11,7 @@
 - CI 新增 `mysql smoke` job（建表 + 种子 + BLOB 往返）；20 项单测仍用 SQLite 临时库，保证快且无外部依赖
 
 ### Added
-- 匹配报告「技能缺口」新增两个按钮：**去学习（推荐）**（LLM 生成一句话需求 → 打开 BiliPath 自动填入并生成知识大纲）与 **自学习**（直接打开自行填写）
+- 匹配报告「技能缺口」：每个缺口卡片内一个 **去学习（推荐）** 按钮（LLM 生成一句话需求 → 打开 BiliPath 自动填入并生成知识大纲）；缺口区域右上角一个全局 **自学习** 按钮（直接打开 BiliPath 自行填写）
 - 新增 `POST /api/v1/analyses/{id}/gap-requirement` 接口与 `gap_requirement` prompt（v1.0.0，轻量模型 `qwen3.8-flash`，结果 4–500 字契约校验）
 - 前端支持 `VITE_BILIPATH_URL` 配置联合工具地址
 - `backend/scripts/` 新增 SQLite → MySQL 迁移脚本；`scripts/mysql_smoke.py` 冒烟脚本
